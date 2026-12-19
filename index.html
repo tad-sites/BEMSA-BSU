@@ -78,6 +78,14 @@
   .panel p { margin: 0; }
   .panel img { width: 100%; height: auto; display: block; border: 1px solid var(--line); -webkit-touch-callout: default; user-select: auto; }
   .close { background: var(--ink); }
+  .n4 { background: var(--teal); }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-weight: 600; font-size: 14px; }
+  .field input {
+    font-family: inherit; font-size: 16px; min-height: 52px; padding: 0 14px; width: 100%;
+    border: 2px solid var(--line); border-radius: 12px; color: var(--ink); background: #fff;
+  }
+  .field input:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; border-color: var(--ink); }
 </style>
 
 <main class="wrap">
@@ -88,8 +96,9 @@
 
   <ol class="steps">
     <li><span class="n n1">1</span><span>Tap <strong>Upload your photo</strong> and pick a clear picture of you.</span></li>
-    <li><span class="n n2">2</span><span>Drag the photo to fit your face. Use the slider to zoom.</span></li>
-    <li><span class="n n3">3</span><span>Tap <strong>Download</strong> to keep it, or <strong>Share</strong> to send it.</span></li>
+    <li><span class="n n2">2</span><span>Type your name in the box.</span></li>
+    <li><span class="n n3">3</span><span>Drag the photo to fit your face. Use the slider to zoom.</span></li>
+    <li><span class="n n4">4</span><span>Tap <strong>Download</strong> to keep it, or <strong>Share</strong> to send it.</span></li>
   </ol>
 
   <label class="btn upload" for="photo">
@@ -97,6 +106,11 @@
     <span id="uploadText">Upload your photo</span>
     <input class="sr" type="file" id="photo" accept="image/*">
   </label>
+
+  <div class="field">
+    <label for="name">Your name</label>
+    <input type="text" id="name" maxlength="28" placeholder="Type your name" autocomplete="name" enterkeyhint="done">
+  </div>
 
   <div class="stage">
     <canvas id="flyer" width="1080" height="1440" role="img" aria-label="Preview of the BEMSA Award and Dinner Night 2026 flyer with your photo"></canvas>
@@ -152,7 +166,9 @@
   var resultImg = document.getElementById("result");
   var uploadText = document.getElementById("uploadText");
 
-  var photo = null, zoom = 1, off = { x: 0, y: 0 };
+  var photo = null, zoom = 1, off = { x: 0, y: 0 }, who = "";
+  var nameEl = document.getElementById("name");
+  nameEl.addEventListener("input", function () { who = nameEl.value.trim().toUpperCase().slice(0, 28); requestDraw(); });
   var latestBlob = null, blobTimer = null, raf = 0;
 
   var logo = new Image();
@@ -282,6 +298,17 @@
       text("YOUR PHOTO HERE", CX, CY + 140, 700, 28, "#4a5675", "center");
     }
     ctx.restore();
+
+    // name plate
+    var label = who || (photo ? "" : "YOUR NAME");
+    if (label) {
+      ctx.font = font(800, 44);
+      var nw = Math.min(ctx.measureText(label).width, 600);
+      var pwid = Math.max(260, nw + 84);
+      rrect(CX - pwid / 2 - 6, 1162, pwid + 12, 78, 39, C.white);
+      rrect(CX - pwid / 2, 1168, pwid, 66, 33, who ? C.gold : C.grey);
+      text(label, CX, 1216, 800, 44, who ? C.ink : "#4a5675", "center", 600);
+    }
 
     // date and venue box
     rrect(70, 1266, 940, 124, 22, C.white);
